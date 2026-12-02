@@ -111,6 +111,37 @@ Features:
 
 All 13 unit tests passed.
 
+## Phase 5: Cache Replacement Policies
+
+Implemented three cache replacement policies:
+
+1. FIFO (First In, First Out)
+2. LRU (Least Recently Used)
+3. Random Replacement
+
+### Features
+- Configurable replacement policies
+- Integration with Direct Mapped cache
+- Integration with 2-Way Set Associative cache
+- Integration with 4-Way Set Associative cache
+- Integration with Fully Associative cache
+- Comparison of 12 architecture-policy configurations
+- Separate FIFO, LRU and Random replacement tests
+
+### Testing
+- Total unit tests: 17
+- Test status: All passed
+
+### Execution
+Run the simulator:
+
+    python main.py
+
+Run unit tests:
+
+    python -m unittest discover -s tests -v
+
+
 
 
 ### Upcoming Phases

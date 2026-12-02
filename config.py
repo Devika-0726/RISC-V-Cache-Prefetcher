@@ -1,18 +1,14 @@
 
 # ==========================================
-# PHASE 4: CACHE CONFIGURATION
+# CACHE CONFIGURATION
 # ==========================================
 
-# Total cache capacity in bytes
 CACHE_SIZE = 64
-
-# Size of each cache block in bytes
 BLOCK_SIZE = 4
 
-# Total number of cache lines
 NUM_LINES = CACHE_SIZE // BLOCK_SIZE
 
-# Cache architectures to be evaluated
+# Cache architectures and their associativity
 CACHE_ARCHITECTURES = {
     "Direct Mapped": 1,
     "2-Way Set Associative": 2,
@@ -20,5 +16,13 @@ CACHE_ARCHITECTURES = {
     "Fully Associative": NUM_LINES
 }
 
-# Default architecture
+# Replacement policies
+REPLACEMENT_POLICIES = [
+    "FIFO",
+    "LRU",
+    "RANDOM"
+]
+
+# Default configuration
 CACHE_MAPPING = "Direct Mapped"
+DEFAULT_REPLACEMENT_POLICY = "FIFO"

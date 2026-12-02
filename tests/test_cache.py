@@ -141,6 +141,67 @@ class TestCache(unittest.TestCase):
                 block_size=0
             )
 
+    def test_fifo_replacement(self):
+
+        cache = Cache(
+            cache_size=16,
+            block_size=4,
+            associativity=2,
+            replacement_policy="FIFO"
+        )
+
+        cache.access(0)   # Load block 0
+        cache.access(8)   # Load block 2
+        cache.access(0)   # Access block 0 again
+        result = cache.access(16)  # Load block 4
+
+        # FIFO removes block 0 because it entered first
+        self.assertEqual(result["evicted_block"], 0)
+
+    def test_lru_replacement(self):
+
+        cache = Cache(
+            cache_size=16,
+            block_size=4,
+            associativity=2,
+            replacement_policy="LRU"
+        )
+
+        cache.access(0)   # Load block 0
+        cache.access(8)   # Load block 2
+        cache.access(0)   # Block 0 becomes recently used
+        result = cache.access(16)  # Load block 4
+
+        # LRU removes block 2 because it is least recently used
+        self.assertEqual(result["evicted_block"], 2)
+
+    def test_random_replacement(self):
+
+        cache = Cache(
+            cache_size=16,
+            block_size=4,
+            associativity=2,
+            replacement_policy="RANDOM"
+        )
+
+        cache.access(0)
+        cache.access(8)
+        result = cache.access(16)
+
+        # Random must evict one of the two existing blocks
+        self.assertIn(result["evicted_block"], [0, 2])
+        self.assertEqual(cache.evictions, 1)
+
+    def test_invalid_replacement_policy(self):
+
+        with self.assertRaises(ValueError):
+            Cache(
+                cache_size=16,
+                block_size=4,
+                associativity=2,
+                replacement_policy="INVALID"
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

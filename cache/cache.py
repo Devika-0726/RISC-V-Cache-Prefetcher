@@ -1,12 +1,19 @@
 
 from cache.cache_line import CacheLine
+from cache.replacement import ReplacementPolicy
 
 
 class Cache:
 
-    def __init__(self, cache_size, block_size, associativity=1):
+    def __init__(
+        self,
+        cache_size,
+        block_size,
+        associativity=1,
+        replacement_policy="FIFO"
+    ):
 
-        # Validate configuration FIRST
+        # Validate cache configuration
         if cache_size <= 0 or block_size <= 0:
             raise ValueError(
                 "Cache size and block size must be positive"
@@ -17,7 +24,6 @@ class Cache:
                 "Cache size must be divisible by block size"
             )
 
-        # Cache configuration
         self.cache_size = cache_size
         self.block_size = block_size
         self.num_lines = cache_size // block_size
@@ -31,8 +37,6 @@ class Cache:
             )
 
         self.associativity = associativity
-
-        # Calculate number of sets
         self.num_sets = self.num_lines // associativity
 
         # Create cache sets
@@ -41,10 +45,15 @@ class Cache:
             for _ in range(self.num_sets)
         ]
 
-        # Round-robin replacement pointers
-        self.next_victim = [0] * self.num_sets
+        # Initialize replacement policy
+        self.replacement = ReplacementPolicy(
+            num_sets=self.num_sets,
+            associativity=self.associativity,
+            policy=replacement_policy
+        )
 
-        # Statistics
+        self.replacement_policy = replacement_policy.upper()
+
         self.hits = 0
         self.misses = 0
         self.evictions = 0
@@ -72,12 +81,15 @@ class Cache:
 
         cache_set = self.sets[index]
 
-        # Search all ways in the selected set
+        # Check whether the block is already in the cache
         for way, line in enumerate(cache_set):
 
             if line.valid and line.tag == tag:
 
                 self.hits += 1
+
+                # Update replacement information
+                self.replacement.record_access(index, way)
 
                 return {
                     "address": address,
@@ -89,10 +101,10 @@ class Cache:
                     "evicted_block": None
                 }
 
-        # Cache miss
+        # Block not found: cache miss
         self.misses += 1
 
-        # Find an empty way
+        # Check for an empty cache line
         empty_way = None
 
         for way, line in enumerate(cache_set):
@@ -105,25 +117,25 @@ class Cache:
 
         if empty_way is not None:
 
+            # Use an empty cache line
             victim_way = empty_way
 
         else:
 
-            # Round-robin replacement
-            victim_way = self.next_victim[index]
+            # All ways are occupied: select a victim
+            victim_way = self.replacement.choose_victim(
+                index,
+                cache_set
+            )
 
             evicted_block = cache_set[victim_way].block_number
-
             self.evictions += 1
 
-            self.next_victim[index] = (
-                self.next_victim[index] + 1
-            ) % self.associativity
+        # Load the new block
+        cache_set[victim_way].load_block(block_number, tag)
 
-        # Load requested block
-        cache_set[victim_way].load_block(
-            block_number, tag
-        )
+        # Record the insertion for FIFO and LRU
+        self.replacement.record_insertion(index, victim_way)
 
         return {
             "address": address,
@@ -152,23 +164,18 @@ class Cache:
 
         total = self.hits + self.misses
 
-        hit_rate = (
-            self.hits / total * 100 if total else 0
-        )
-
-        miss_rate = (
-            self.misses / total * 100 if total else 0
-        )
+        hit_rate = self.hits / total * 100 if total else 0
+        miss_rate = self.misses / total * 100 if total else 0
 
         print("\nCache Statistics")
         print("----------------")
-
-        print(f"Total Accesses : {total}")
-        print(f"Cache Hits     : {self.hits}")
-        print(f"Cache Misses   : {self.misses}")
-        print(f"Evictions      : {self.evictions}")
-        print(f"Hit Rate       : {hit_rate:.2f}%")
-        print(f"Miss Rate      : {miss_rate:.2f}%")
+        print(f"Replacement Policy: {self.replacement_policy}")
+        print(f"Total Accesses     : {total}")
+        print(f"Cache Hits         : {self.hits}")
+        print(f"Cache Misses       : {self.misses}")
+        print(f"Evictions          : {self.evictions}")
+        print(f"Hit Rate           : {hit_rate:.2f}%")
+        print(f"Miss Rate          : {miss_rate:.2f}%")
 
     def get_statistics(self):
 
@@ -179,10 +186,6 @@ class Cache:
             "hits": self.hits,
             "misses": self.misses,
             "evictions": self.evictions,
-            "hit_rate": (
-                self.hits / total * 100 if total else 0
-            ),
-            "miss_rate": (
-                self.misses / total * 100 if total else 0
-            )
+            "hit_rate": self.hits / total * 100 if total else 0,
+            "miss_rate": self.misses / total * 100 if total else 0
         }

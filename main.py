@@ -4,30 +4,38 @@ from cache.cache import Cache
 from config import (
     CACHE_SIZE,
     BLOCK_SIZE,
-    CACHE_ARCHITECTURES
+    CACHE_ARCHITECTURES,
+    REPLACEMENT_POLICIES
 )
 
 
-def run_simulation(name, associativity, memory_addresses):
+def run_simulation(
+    architecture_name,
+    associativity,
+    replacement_policy,
+    memory_addresses
+):
 
-    print("\n" + "=" * 55)
-    print(f" CACHE ARCHITECTURE: {name}")
-    print("=" * 55)
+    print("\n" + "=" * 65)
+    print(f"ARCHITECTURE       : {architecture_name}")
+    print(f"REPLACEMENT POLICY : {replacement_policy}")
+    print("=" * 65)
 
     cache = Cache(
         cache_size=CACHE_SIZE,
         block_size=BLOCK_SIZE,
-        associativity=associativity
+        associativity=associativity,
+        replacement_policy=replacement_policy
     )
 
-    print(f"Cache Size       : {CACHE_SIZE} bytes")
-    print(f"Block Size       : {BLOCK_SIZE} bytes")
-    print(f"Total Lines      : {cache.num_lines}")
-    print(f"Associativity    : {associativity}-Way")
-    print(f"Number of Sets   : {cache.num_sets}")
+    print(f"Cache Size    : {CACHE_SIZE} bytes")
+    print(f"Block Size    : {BLOCK_SIZE} bytes")
+    print(f"Total Lines   : {cache.num_lines}")
+    print(f"Associativity : {associativity}-Way")
+    print(f"Number of Sets: {cache.num_sets}")
 
     print("\nMemory Access Simulation")
-    print("-" * 55)
+    print("-" * 65)
 
     for address in memory_addresses:
 
@@ -38,7 +46,6 @@ def run_simulation(name, associativity, memory_addresses):
             f"Block: {result['block_number']:3} | "
             f"Set: {result['cache_index']:2} | "
             f"Way: {result['way']:2} | "
-            f"Tag: {result['tag']:3} | "
             f"Result: {result['result']}"
         )
 
@@ -56,12 +63,12 @@ def run_simulation(name, associativity, memory_addresses):
 
 def main():
 
-    print("=" * 55)
+    print("=" * 75)
     print(" RISC-V CONFIGURABLE CACHE SIMULATOR")
-    print(" PHASE 4: CACHE ARCHITECTURE COMPARISON")
-    print("=" * 55)
+    print(" PHASE 5: REPLACEMENT POLICY COMPARISON")
+    print("=" * 75)
 
-    # Conflict-heavy memory access workload
+    # Memory access workload
     memory_addresses = [
         0, 64, 128, 192, 256,
         0, 64, 128, 192, 256,
@@ -70,40 +77,45 @@ def main():
 
     results = {}
 
-    # Run all cache architectures
-    for name, associativity in CACHE_ARCHITECTURES.items():
+    # Compare every architecture with every policy
+    for architecture_name, associativity in CACHE_ARCHITECTURES.items():
 
-        statistics = run_simulation(
-            name,
-            associativity,
-            memory_addresses
-        )
+        for policy in REPLACEMENT_POLICIES:
 
-        results[name] = statistics
+            key = f"{architecture_name} - {policy}"
 
-    # Final comparison
-    print("\n" + "=" * 75)
-    print(" FINAL CACHE ARCHITECTURE COMPARISON")
-    print("=" * 75)
+            statistics = run_simulation(
+                architecture_name,
+                associativity,
+                policy,
+                memory_addresses
+            )
+
+            results[key] = statistics
+
+    # Final comparison table
+    print("\n" + "=" * 95)
+    print(" FINAL CACHE AND REPLACEMENT POLICY COMPARISON")
+    print("=" * 95)
 
     print(
-        f"{'Architecture':<25}"
-        f"{'Hits':<10}"
-        f"{'Misses':<10}"
-        f"{'Evictions':<12}"
+        f"{'Configuration':<40}"
+        f"{'Hits':<8}"
+        f"{'Misses':<9}"
+        f"{'Evictions':<11}"
         f"{'Hit Rate':<12}"
         f"{'Miss Rate':<12}"
     )
 
-    print("-" * 75)
+    print("-" * 95)
 
     for name, stats in results.items():
 
         print(
-            f"{name:<25}"
-            f"{stats['hits']:<10}"
-            f"{stats['misses']:<10}"
-            f"{stats['evictions']:<12}"
+            f"{name:<40}"
+            f"{stats['hits']:<8}"
+            f"{stats['misses']:<9}"
+            f"{stats['evictions']:<11}"
             f"{stats['hit_rate']:<12.2f}"
             f"{stats['miss_rate']:<12.2f}"
         )
