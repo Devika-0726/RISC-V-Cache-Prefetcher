@@ -83,6 +83,36 @@ RISC-V-Cache-Prefetcher/
 
 **Phase 3 Test Status:** 7/7 tests passed.
 
+### Phase 4: Configurable Cache Architectures
+
+Implemented four cache architectures:
+
+- Direct-Mapped Cache
+- 2-Way Set-Associative Cache
+- 4-Way Set-Associative Cache
+- Fully Associative Cache
+
+Features:
+- Configurable cache associativity.
+- Multiple cache sets and ways.
+- Cache hit and miss detection.
+- Round-robin replacement for associative caches.
+- Cache eviction tracking.
+- Architecture performance comparison.
+
+#### Phase 4 Simulation Results
+
+| Architecture | Hits | Misses | Evictions | Hit Rate |
+|---|---:|---:|---:|---:|
+| Direct Mapped | 0 | 15 | 14 | 0% |
+| 2-Way Set Associative | 0 | 15 | 13 | 0% |
+| 4-Way Set Associative | 0 | 15 | 11 | 0% |
+| Fully Associative | 10 | 5 | 0 | 66.67% |
+
+All 13 unit tests passed.
+
+
+
 ### Upcoming Phases
 
 - Phase 4: Implementation of different cache architectures.
