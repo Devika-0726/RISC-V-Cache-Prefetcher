@@ -142,6 +142,59 @@ Run unit tests:
     python -m unittest discover -s tests -v
 
 
+## Phase 6: Memory Workload Performance Evaluation
+
+### Objective
+Evaluate the performance of different cache architectures and replacement policies under different memory access patterns.
+
+### Cache Configuration
+- Cache Size: 256 bytes
+- Cache Block Size: 16 bytes
+- Word Size: 4 bytes
+- Number of Cache Lines: 16
+
+### Workloads Implemented
+1. Sequential Access
+2. Random Access
+3. Repeated Access
+4. Strided Access
+5. Conflict-Heavy Access
+
+Each workload generates 100 memory accesses.
+
+### Cache Architectures Evaluated
+- Direct Mapped
+- 2-Way Set Associative
+- 4-Way Set Associative
+- Fully Associative
+
+### Replacement Policies Evaluated
+- FIFO (First In First Out)
+- LRU (Least Recently Used)
+- RANDOM
+
+### Experimental Evaluation
+A total of 60 simulations were performed:
+
+5 Workloads × 4 Cache Architectures × 3 Replacement Policies = 60 Simulations
+
+### Key Results
+
+| Workload | Key Result |
+|---|---|
+| Sequential | 75% hit rate across all configurations |
+| Random | Hit rate between 6% and 8% |
+| Repeated | 96% hit rate across all configurations |
+| Strided | 0% hit rate for most configurations |
+| Conflict-Heavy | Fully associative cache achieved 95% hit rate |
+
+### Testing
+- All 17 test cases passed successfully.
+
+### Outcome
+The simulator successfully evaluates cache performance under different memory access patterns and demonstrates the effects of spatial locality, temporal locality, cache associativity, conflict misses, and replacement policies.
+
+
 
 
 ### Upcoming Phases
