@@ -1,11 +1,24 @@
 
-# Cache Configuration
+# ==========================================
+# PHASE 4: CACHE CONFIGURATION
+# ==========================================
 
-CACHE_SIZE = 16       # Total cache size in bytes
-BLOCK_SIZE = 4        # Size of each cache block in bytes
+# Total cache capacity in bytes
+CACHE_SIZE = 64
 
-# Calculate the number of cache lines
+# Size of each cache block in bytes
+BLOCK_SIZE = 4
+
+# Total number of cache lines
 NUM_LINES = CACHE_SIZE // BLOCK_SIZE
 
-# Cache architecture for Phase 3
-CACHE_MAPPING = "direct_mapped"
+# Cache architectures to be evaluated
+CACHE_ARCHITECTURES = {
+    "Direct Mapped": 1,
+    "2-Way Set Associative": 2,
+    "4-Way Set Associative": 4,
+    "Fully Associative": NUM_LINES
+}
+
+# Default architecture
+CACHE_MAPPING = "Direct Mapped"

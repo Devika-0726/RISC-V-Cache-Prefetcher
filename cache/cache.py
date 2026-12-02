@@ -4,83 +4,135 @@ from cache.cache_line import CacheLine
 
 class Cache:
 
-    def __init__(self, cache_size, block_size):
+    def __init__(self, cache_size, block_size, associativity=1):
 
-        # Store cache configuration
+        # Validate configuration FIRST
+        if cache_size <= 0 or block_size <= 0:
+            raise ValueError(
+                "Cache size and block size must be positive"
+            )
+
+        if cache_size % block_size != 0:
+            raise ValueError(
+                "Cache size must be divisible by block size"
+            )
+
+        # Cache configuration
         self.cache_size = cache_size
         self.block_size = block_size
-
-        # Calculate number of cache lines
         self.num_lines = cache_size // block_size
 
-        # Create empty cache lines
-        self.lines = [
-            CacheLine() for _ in range(self.num_lines)
+        if associativity <= 0 or associativity > self.num_lines:
+            raise ValueError("Invalid associativity")
+
+        if self.num_lines % associativity != 0:
+            raise ValueError(
+                "Number of cache lines must be divisible by associativity"
+            )
+
+        self.associativity = associativity
+
+        # Calculate number of sets
+        self.num_sets = self.num_lines // associativity
+
+        # Create cache sets
+        self.sets = [
+            [CacheLine() for _ in range(associativity)]
+            for _ in range(self.num_sets)
         ]
 
-        # Performance counters
+        # Round-robin replacement pointers
+        self.next_victim = [0] * self.num_sets
+
+        # Statistics
         self.hits = 0
         self.misses = 0
+        self.evictions = 0
 
     def get_block_number(self, address):
-
-        # Convert byte address into memory block number
         return address // self.block_size
 
     def get_cache_index(self, block_number):
-
-        # Find the cache line where the block belongs
-        return block_number % self.num_lines
+        return block_number % self.num_sets
 
     def get_tag(self, block_number):
-
-        # Calculate tag
-        return block_number // self.num_lines
+        return block_number // self.num_sets
 
     def access(self, address):
 
-        # Validate memory address
         if not isinstance(address, int) or isinstance(address, bool):
             raise TypeError("Memory address must be an integer")
 
         if address < 0:
             raise ValueError("Memory address cannot be negative")
 
-        # Step 1: Convert address into block number
         block_number = self.get_block_number(address)
-
-        # Step 2: Find cache index
         index = self.get_cache_index(block_number)
-
-        # Step 3: Calculate tag
         tag = self.get_tag(block_number)
 
-        # Step 4: Get the corresponding cache line
-        cache_line = self.lines[index]
+        cache_set = self.sets[index]
 
-        # Step 5: Check whether the block is present
-        if cache_line.valid and cache_line.tag == tag:
+        # Search all ways in the selected set
+        for way, line in enumerate(cache_set):
 
-            self.hits += 1
+            if line.valid and line.tag == tag:
 
-            result = "HIT"
+                self.hits += 1
+
+                return {
+                    "address": address,
+                    "block_number": block_number,
+                    "cache_index": index,
+                    "tag": tag,
+                    "way": way,
+                    "result": "HIT",
+                    "evicted_block": None
+                }
+
+        # Cache miss
+        self.misses += 1
+
+        # Find an empty way
+        empty_way = None
+
+        for way, line in enumerate(cache_set):
+
+            if not line.valid:
+                empty_way = way
+                break
+
+        evicted_block = None
+
+        if empty_way is not None:
+
+            victim_way = empty_way
 
         else:
 
-            self.misses += 1
+            # Round-robin replacement
+            victim_way = self.next_victim[index]
 
-            result = "MISS"
+            evicted_block = cache_set[victim_way].block_number
 
-            # Load the requested block into cache
-            cache_line.load_block(block_number, tag)
+            self.evictions += 1
 
-        # Return access information
+            self.next_victim[index] = (
+                self.next_victim[index] + 1
+            ) % self.associativity
+
+        # Load requested block
+        cache_set[victim_way].load_block(
+            block_number, tag
+        )
+
         return {
             "address": address,
             "block_number": block_number,
             "cache_index": index,
             "tag": tag,
-            "result": result
+            "way": victim_way,
+            "result": "MISS",
+            "evicted_block": evicted_block
         }
 
     def display_cache(self):
@@ -88,30 +140,49 @@ class Cache:
         print("\nCurrent Cache Contents")
         print("----------------------")
 
-        for index, line in enumerate(self.lines):
+        for set_index, cache_set in enumerate(self.sets):
 
-            print(f"Cache Line {index}: {line.display()}")
+            print(f"Set {set_index}:")
+
+            for way, line in enumerate(cache_set):
+
+                print(f"  Way {way}: {line.display()}")
 
     def display_statistics(self):
 
-        total_accesses = self.hits + self.misses
+        total = self.hits + self.misses
+
+        hit_rate = (
+            self.hits / total * 100 if total else 0
+        )
+
+        miss_rate = (
+            self.misses / total * 100 if total else 0
+        )
 
         print("\nCache Statistics")
         print("----------------")
 
-        print(f"Total Accesses : {total_accesses}")
+        print(f"Total Accesses : {total}")
         print(f"Cache Hits     : {self.hits}")
         print(f"Cache Misses   : {self.misses}")
+        print(f"Evictions      : {self.evictions}")
+        print(f"Hit Rate       : {hit_rate:.2f}%")
+        print(f"Miss Rate      : {miss_rate:.2f}%")
 
-        if total_accesses > 0:
+    def get_statistics(self):
 
-            hit_rate = (self.hits / total_accesses) * 100
-            miss_rate = (self.misses / total_accesses) * 100
+        total = self.hits + self.misses
 
-            print(f"Hit Rate       : {hit_rate:.2f}%")
-            print(f"Miss Rate      : {miss_rate:.2f}%")
-
-        else:
-
-            print("Hit Rate       : 0.00%")
-            print("Miss Rate      : 0.00%")
+        return {
+            "accesses": total,
+            "hits": self.hits,
+            "misses": self.misses,
+            "evictions": self.evictions,
+            "hit_rate": (
+                self.hits / total * 100 if total else 0
+            ),
+            "miss_rate": (
+                self.misses / total * 100 if total else 0
+            )
+        }
