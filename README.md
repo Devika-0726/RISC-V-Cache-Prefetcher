@@ -1,0 +1,163 @@
+
+# RISC-V Cache System with Adaptive Sequential Prefetching
+
+## Project Overview
+
+This project focuses on designing and evaluating a configurable cache simulator for a RISC-V-based system.
+
+The simulator analyzes memory access behaviour under different cache architectures and implements adaptive sequential prefetching to predict future memory accesses and improve cache performance.
+
+The primary goal is to study how cache organization and prefetching techniques affect memory performance.
+
+## Objectives
+
+- Design a configurable cache simulator.
+- Understand and implement different cache architectures.
+- Simulate memory access patterns.
+- Implement sequential prefetching.
+- Evaluate cache performance with and without prefetching.
+- Analyze performance using hit rate, miss rate and other metrics.
+- Develop a Verilog implementation of the prefetcher.
+
+## Project Structure
+
+```text
+RISC-V-Cache-Prefetcher/
+│
+├── main.py
+├── config.py
+│
+├── cache/
+│   ├── __init__.py
+│   ├── cache.py
+│   ├── cache_line.py
+│   └── replacement.py
+│
+├── prefetcher/
+│   ├── __init__.py
+│   └── sequential.py
+│
+├── workloads/
+│   ├── __init__.py
+│   └── generator.py
+│
+├── evaluation/
+│   ├── __init__.py
+│   ├── metrics.py
+│   └── plots.py
+│
+├── rtl/
+│   └── prefetcher.v
+│
+├── tests/
+│   └── test_cache.py
+│
+└── results/
+```
+
+## Technologies Used
+
+- Python
+- Verilog HDL
+- RISC-V architecture concepts
+- VS Code
+- Git and GitHub
+
+## Implementation Progress
+
+### Phase 1: Project Planning
+- Defined project objectives and architecture.
+
+### Phase 2: Project Setup
+- Created project directory and module structure.
+- Configured the Python development environment.
+
+### Phase 3: Basic Cache Simulator
+- Implemented direct-mapped cache.
+- Implemented cache line structure.
+- Implemented memory address to block number conversion.
+- Implemented cache index and tag calculation.
+- Implemented cache hit and miss detection.
+- Implemented cache statistics.
+- Created unit tests.
+
+**Phase 3 Test Status:** 7/7 tests passed.
+
+### Upcoming Phases
+
+- Phase 4: Implementation of different cache architectures.
+- Phase 5: Cache replacement policies.
+- Phase 6: Adaptive sequential prefetching.
+- Phase 7: Performance evaluation and visualization.
+- Phase 8: Verilog implementation and verification.
+- Phase 9: Final analysis and documentation.
+
+## Performance Metrics
+
+The simulator will evaluate:
+
+- Cache hit rate
+- Cache miss rate
+- Total memory accesses
+- Prefetch accuracy
+- Prefetch coverage
+- Memory traffic
+- Performance improvement
+
+## Current Baseline Results
+
+Configuration:
+- Cache size: 16 bytes
+- Block size: 4 bytes
+- Number of cache lines: 4
+- Mapping: Direct-mapped
+
+Memory access sequence:
+
+`[0, 4, 8, 12, 0, 4, 16, 20]`
+
+| Metric | Result |
+|---|---:|
+| Total accesses | 8 |
+| Cache hits | 2 |
+| Cache misses | 6 |
+| Hit rate | 25% |
+| Miss rate | 75% |
+
+These are initial baseline simulation results before implementing prefetching.
+
+## How to Run
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Devika-0726/RISC-V-Cache-Prefetcher.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd RISC-V-Cache-Prefetcher
+```
+
+Run the simulator:
+
+```bash
+python main.py
+```
+
+Run unit tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Contributors
+
+- Devika Dhantala
+
+## Project Status
+
+Currently under development.
+
+This project is being developed as part of a VLSI Minor Project.
