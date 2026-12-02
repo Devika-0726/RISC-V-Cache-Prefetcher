@@ -195,6 +195,64 @@ A total of 60 simulations were performed:
 The simulator successfully evaluates cache performance under different memory access patterns and demonstrates the effects of spatial locality, temporal locality, cache associativity, conflict misses, and replacement policies.
 
 
+---
+
+## Phase 7: Performance Visualization
+
+In this phase, graphical analysis was performed to visualize and compare cache performance across different cache architectures, memory workloads, and replacement policies.
+
+### Graphs Generated
+
+The following performance graphs were generated using Python's Matplotlib library:
+
+1. **Cache Hit Rate Comparison** (`hit_rate_comparison.png`)
+   - Compares cache hit rates across different architectures and memory workloads.
+
+2. **Cache Miss Rate Comparison** (`miss_rate_comparison.png`)
+   - Visualizes the percentage of memory accesses that result in cache misses.
+
+3. **Cache Eviction Comparison** (`eviction_comparison.png`)
+   - Compares the number of cache block evictions across architectures and workloads.
+
+4. **Replacement Policy Comparison** (`replacement_policy_comparison.png`)
+   - Evaluates FIFO, LRU, and RANDOM replacement policies based on their average hit rates.
+
+5. **Overall Cache Architecture Performance** (`overall_architecture_comparison.png`)
+   - Compares the average hit rate of Direct Mapped, 2-Way Set Associative, 4-Way Set Associative, and Fully Associative caches.
+
+### Key Observations
+
+- Sequential workloads demonstrate spatial locality, resulting in a 75% cache hit rate across all architectures.
+- Repeated workloads achieve a 96% hit rate because frequently accessed blocks remain in the cache.
+- Random workloads produce relatively low hit rates due to limited spatial and temporal locality.
+- Strided workloads demonstrate the impact of cache conflicts and replacement behavior.
+- Fully Associative mapping achieves the highest overall average hit rate of approximately 54.87% for the evaluated workloads.
+- The results demonstrate how cache architecture, memory access patterns, and replacement policies influence cache performance.
+
+### Tools and Libraries
+
+- Python
+- Matplotlib
+- NumPy (if used)
+- VS Code
+
+### Output Files
+
+All generated performance graphs are stored in the `results/` directory.
+
+```text
+results/
+├── hit_rate_comparison.png
+├── miss_rate_comparison.png
+├── eviction_comparison.png
+└── replacement_policy_comparison.png
+```
+
+---
+
+**Phase 7 Status: Completed**
+
+
 
 
 ### Upcoming Phases

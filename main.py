@@ -10,6 +10,7 @@ from config import (
 )
 
 from workloads.generator import generate_workloads
+from evaluation.plots import generate_all_plots
 
 
 def run_simulation(
@@ -126,7 +127,8 @@ def main():
     print(f"Total Architectures   : {len(CACHE_ARCHITECTURES)}")
     print(f"Total Replacement Policies: {len(REPLACEMENT_POLICIES)}")
     print(f"Total Simulations     : {len(results)}")
-
+        # PHASE 7: Generate performance visualization graphs
+    generate_all_plots(results)
     print("\nPHASE 6 EVALUATION COMPLETED")
 
 
